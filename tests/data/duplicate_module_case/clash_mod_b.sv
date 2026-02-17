@@ -1,0 +1,2 @@
+module clashmod();
+endmodule

@@ -6,9 +6,30 @@ Python library to analyze SystemVerilog and VHDL files, extract definitions and 
 - VHDL backend: `pyGHDL` in Docker.
 - VHDL interface views: supported in package definitions and entity port interfaces.
 
-## Quick setup
+## Installation
+
+Prerequisites:
+- Python `3.12+`
+- Docker
+- Docker Compose (`docker compose` or `docker-compose`)
+
+Install directly from GitHub:
 
 ```bash
+pip install "rtl-hier @ git+https://github.com/Topi-ab/rtl_hier.git"
+```
+
+With optional plotting and test extras:
+
+```bash
+pip install "rtl-hier[viz,test] @ git+https://github.com/Topi-ab/rtl_hier.git"
+```
+
+Recommended for full project workflow (tests, scripts, plot runner, docker compose files):
+
+```bash
+git clone https://github.com/Topi-ab/rtl_hier.git
+cd rtl_hier
 ./scripts/setup_venv.sh
 ./scripts/build_docker_images.sh
 ```
@@ -24,7 +45,7 @@ Run the full smoke tests:
 Expected result:
 
 ```text
-5 passed
+7 passed
 ```
 
 ## Plot generation
@@ -74,3 +95,7 @@ Notes:
 - Duplicate module/entity names are checked globally (case-insensitive) across SV and VHDL and raise `DuplicateDefinitionError`.
 - If `top` is provided, duplicate errors are raised only for duplicates in the reachable hierarchy from that top.
 - Undefined instantiations are allowed and returned in `undefined_references`.
+
+## License
+
+`rtl_hier` is licensed under `GPL-3.0-or-later`. See `LICENSE`.

@@ -100,6 +100,11 @@ def test_duplicate_names_raise_error_case_insensitive_and_global() -> None:
         analyze(_case_files("duplicate_case"), sv_backend="venv")
 
 
+def test_duplicate_modules_raise_error_case_insensitive() -> None:
+    with pytest.raises(DuplicateDefinitionError):
+        analyze(_case_files("duplicate_module_case"), sv_backend="venv")
+
+
 def test_top_filters_unreachable_duplicates() -> None:
     case_files = _case_files("top_filter_case")
 
@@ -121,3 +126,15 @@ def test_top_reachable_duplicates_still_raise_error() -> None:
             sv_backend="venv",
             top="TopDup",
         )
+
+
+def test_top_uses_submodule_when_unrelated_duplicates_exist() -> None:
+    case_files = _case_files("sv_top_unused_duplicate_module_case")
+
+    with pytest.raises(DuplicateDefinitionError):
+        analyze(case_files, sv_backend="venv")
+
+    result = analyze(case_files, sv_backend="venv", top="MainTop2")
+    assert "maintop2" in result.graph.nodes
+    assert "goodleaf2" in result.graph.nodes
+    assert "sparedup2" not in result.graph.nodes
