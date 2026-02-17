@@ -114,3 +114,26 @@ def test_vhdl_top_case_with_dockerized_pyslang() -> None:
 def test_duplicate_names_raise_error_case_insensitive_and_global() -> None:
     with pytest.raises(DuplicateDefinitionError):
         analyze(_case_files("duplicate_case"), sv_backend="venv")
+
+
+def test_top_filters_unreachable_duplicates() -> None:
+    case_files = _case_files("top_filter_case")
+
+    with pytest.raises(DuplicateDefinitionError):
+        analyze(case_files, sv_backend="venv")
+
+    result = analyze(case_files, sv_backend="venv", top="MainTop")
+
+    assert "maintop" in result.graph.nodes
+    assert "usedleaf" in result.graph.nodes
+    assert "ghost" not in result.graph.nodes
+    assert result.graph.roots == ["maintop"]
+
+
+def test_top_reachable_duplicates_still_raise_error() -> None:
+    with pytest.raises(DuplicateDefinitionError):
+        analyze(
+            _case_files("top_reachable_duplicate_case"),
+            sv_backend="venv",
+            top="TopDup",
+        )
