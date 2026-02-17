@@ -18,47 +18,10 @@ SV_EXTENSIONS = {".sv", ".svh"}
 VHDL_EXTENSIONS = {".vhd", ".vhdl"}
 
 
-def _resolve_reachable_child(
-    instantiation: dict,
-    parent_name: str,
-    view_target_by_name: dict[str, str],
-    definition_languages: dict[str, set[str]],
-) -> str:
-    child_name = instantiation["target_normalized_name"]
-
-    if instantiation.get("language") != "vhdl":
-        return child_name
-
-    view_name = instantiation.get("view_normalized_name")
-    if not view_name:
-        return child_name
-
-    view_target = view_target_by_name.get(view_name)
-    if not view_target:
-        return child_name
-
-    parent_languages = definition_languages.get(parent_name, set())
-    target_languages = definition_languages.get(view_target, set())
-
-    if "vhdl" in parent_languages and ("vhdl" in target_languages or not target_languages):
-        return view_target
-    return child_name
-
-
 def _reachable_names_from_top(
     top_normalized_name: str,
-    definitions: list[dict],
     instantiations: list[dict],
-    views: list[dict],
 ) -> set[str]:
-    definition_languages: dict[str, set[str]] = defaultdict(set)
-    for definition in definitions:
-        definition_languages[definition["normalized_name"]].add(definition["language"])
-
-    view_target_by_name = {
-        view["normalized_name"]: view["target_normalized_name"] for view in views
-    }
-
     instantiations_by_parent: dict[str, list[dict]] = defaultdict(list)
     for instantiation in instantiations:
         instantiations_by_parent[instantiation["parent_normalized_name"]].append(instantiation)
@@ -72,12 +35,7 @@ def _reachable_names_from_top(
         reachable.add(parent_name)
 
         for instantiation in instantiations_by_parent.get(parent_name, []):
-            child_name = _resolve_reachable_child(
-                instantiation,
-                parent_name,
-                view_target_by_name,
-                definition_languages,
-            )
+            child_name = instantiation["target_normalized_name"]
             if child_name not in reachable:
                 queue.append(child_name)
 
@@ -194,9 +152,7 @@ def analyze(
 
         reachable_names = _reachable_names_from_top(
             top_normalized_name,
-            all_definitions,
             all_instantiations,
-            all_views,
         )
 
         blocking_duplicates = {
@@ -217,16 +173,11 @@ def analyze(
             for instantiation in all_instantiations
             if instantiation["parent_normalized_name"] in reachable_names
         ]
-        used_view_names = {
-            instantiation.get("view_normalized_name")
-            for instantiation in instantiations_for_graph
-            if instantiation.get("view_normalized_name")
-        }
+        reachable_files = {definition["file"] for definition in definitions_for_graph}
         views_for_graph = [
             view
             for view in all_views
-            if view["normalized_name"] in used_view_names
-            or view["target_normalized_name"] in reachable_names
+            if view["file"] in reachable_files
         ]
 
     graph, undefined_references, resolved_instantiations = build_graph(

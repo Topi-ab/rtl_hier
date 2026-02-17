@@ -16,17 +16,10 @@ def build_graph(
     instantiations: list[dict],
     views: list[dict] | None = None,
 ) -> tuple[SimpleNamespace, list[dict], list[dict]]:
-    view_target_by_name: dict[str, str] = {}
-    if views:
-        for view in views:
-            view_target_by_name[view["normalized_name"]] = view["target_normalized_name"]
-
     node_index: dict[str, dict] = {}
-    definition_language: dict[str, str] = {}
 
     for definition in definitions:
         normalized_name = definition["normalized_name"]
-        definition_language[normalized_name] = definition["language"]
         node_index[normalized_name] = {
             "name": definition["name"],
             "normalized_name": normalized_name,
@@ -45,20 +38,7 @@ def build_graph(
 
     for instantiation in instantiations:
         parent_name = instantiation["parent_normalized_name"]
-        original_child_name = instantiation["target_normalized_name"]
-        child_name = original_child_name
-
-        mapped_via_view = False
-        view_name = instantiation.get("view_normalized_name")
-        if instantiation["language"] == "vhdl" and view_name:
-            view_target = view_target_by_name.get(view_name)
-            if (
-                definition_language.get(parent_name) == "vhdl"
-                and view_target
-                and definition_language.get(view_target) == "vhdl"
-            ):
-                child_name = view_target
-                mapped_via_view = True
+        child_name = instantiation["target_normalized_name"]
 
         if parent_name not in node_index:
             node_index[parent_name] = {
@@ -76,7 +56,7 @@ def build_graph(
         child_defined = child_name in node_index
         if not child_defined:
             node_index[child_name] = {
-                "name": instantiation["target_name"] if not mapped_via_view else child_name,
+                "name": instantiation["target_name"],
                 "normalized_name": child_name,
                 "kind": "external_reference",
                 "language": "unknown",
@@ -91,12 +71,10 @@ def build_graph(
                     "parent_name": instantiation["parent_name"],
                     "parent_normalized_name": parent_name,
                     "target_name": instantiation["target_name"],
-                    "target_normalized_name": original_child_name,
-                    "mapped_target_normalized_name": child_name,
+                    "target_normalized_name": child_name,
                     "kind": instantiation["kind"],
                     "file": instantiation["file"],
                     "language": instantiation["language"],
-                    "mapped_via_view": mapped_via_view,
                 }
             )
 
@@ -105,9 +83,6 @@ def build_graph(
         edge_set.add((parent_name, child_name))
 
         resolved_record = dict(instantiation)
-        resolved_record["target_normalized_name"] = original_child_name
-        resolved_record["mapped_target_normalized_name"] = child_name
-        resolved_record["mapped_via_view"] = mapped_via_view
         resolved_record["resolved"] = child_defined
         resolved_instantiations.append(resolved_record)
 

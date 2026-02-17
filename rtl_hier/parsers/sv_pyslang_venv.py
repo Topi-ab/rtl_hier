@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable
 
-from rtl_hier.parsers.text_extract import extract_sv_records
+from rtl_hier.parsers.sv_ast import extract_sv_records_from_tree
 
 
 def _resolve_syntax_tree_loader() -> Callable[[str], object]:
@@ -32,12 +32,11 @@ def parse_sv_files_with_venv(files: list[str]) -> dict:
     for file_path in files:
         path_obj = Path(file_path)
         try:
-            load_tree(str(path_obj))
+            tree = load_tree(str(path_obj))
         except Exception as exc:
             raise RuntimeError(f"pyslang failed to parse '{file_path}': {exc}") from exc
 
-        text = path_obj.read_text(encoding="utf-8")
-        definitions, instantiations = extract_sv_records(file_path, text)
+        definitions, instantiations = extract_sv_records_from_tree(file_path, tree)
         definitions_by_file[file_path].extend(definitions)
         instantiations_by_file[file_path].extend(instantiations)
 

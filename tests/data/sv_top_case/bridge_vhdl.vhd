@@ -11,12 +11,9 @@ entity BridgeVhdl is
   );
 end entity BridgeVhdl;
 
-view LeafView of VhdlLeaf is
-end view LeafView;
-
 architecture rtl of BridgeVhdl is
 begin
-  u_vhdl_leaf : entity work.VhdlLeaf view LeafView
+  u_vhdl_leaf : entity work.VhdlLeaf
     port map (
       clk_in => clk_in,
       sreset_in => sreset_in,

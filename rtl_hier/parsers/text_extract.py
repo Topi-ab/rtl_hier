@@ -81,13 +81,13 @@ _VHDL_ARCHITECTURE_RE = re.compile(
 
 _VHDL_DIRECT_INST_RE = re.compile(
     r"\b[A-Za-z_]\w*\s*:\s*entity\s+([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?)"
-    r"(?:\s*\([^)]*\))?(?:\s+view\s+([A-Za-z_]\w*))?\b",
+    r"(?:\s*\([^)]*\))?\b",
     re.IGNORECASE,
 )
 
 _VHDL_COMPONENT_INST_RE = re.compile(
     r"\b[A-Za-z_]\w*\s*:\s*(?:component\s+)?([A-Za-z_]\w*)"
-    r"(?:\s+view\s+([A-Za-z_]\w*))?\b",
+    r"\b",
     re.IGNORECASE,
 )
 
@@ -189,7 +189,6 @@ def extract_vhdl_records(file_path: str, text: str) -> tuple[list[dict], list[di
         direct_spans: list[tuple[int, int]] = []
         for direct_match in _VHDL_DIRECT_INST_RE.finditer(executable_region):
             target_name = direct_match.group(1)
-            view_name = direct_match.group(2)
             direct_spans.append(direct_match.span())
             instantiations.append(
                 {
@@ -199,12 +198,6 @@ def extract_vhdl_records(file_path: str, text: str) -> tuple[list[dict], list[di
                     "target_normalized_name": normalize_name(
                         target_name,
                         strip_vhdl_library=True,
-                    ),
-                    "view_name": view_name,
-                    "view_normalized_name": (
-                        normalize_name(view_name, strip_vhdl_library=True)
-                        if view_name
-                        else None
                     ),
                     "kind": "vhdl_direct_entity_instantiation",
                     "language": "vhdl",
@@ -218,7 +211,6 @@ def extract_vhdl_records(file_path: str, text: str) -> tuple[list[dict], list[di
                 continue
 
             target_name = component_match.group(1)
-            view_name = component_match.group(2)
             if target_name.lower() in _VHDL_NON_COMPONENT_LABELS:
                 continue
             instantiations.append(
@@ -229,12 +221,6 @@ def extract_vhdl_records(file_path: str, text: str) -> tuple[list[dict], list[di
                     "target_normalized_name": normalize_name(
                         target_name,
                         strip_vhdl_library=True,
-                    ),
-                    "view_name": view_name,
-                    "view_normalized_name": (
-                        normalize_name(view_name, strip_vhdl_library=True)
-                        if view_name
-                        else None
                     ),
                     "kind": "vhdl_component_instantiation",
                     "language": "vhdl",

@@ -4,7 +4,7 @@ Python library to analyze SystemVerilog and VHDL files, extract definitions and 
 
 - SystemVerilog backend: `pyslang` in local `venv` or Docker.
 - VHDL backend: `pyGHDL` in Docker.
-- VHDL mapping mode: VHDL-2019 view-aware mapping is applied for VHDL->VHDL edges only.
+- VHDL interface views: supported in package definitions and entity port interfaces.
 
 ## Quick setup
 
@@ -24,7 +24,7 @@ Run the full smoke tests:
 Expected result:
 
 ```text
-3 passed
+5 passed
 ```
 
 ## Plot generation

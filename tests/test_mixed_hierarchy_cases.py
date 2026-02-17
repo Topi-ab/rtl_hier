@@ -71,14 +71,6 @@ def test_sv_top_case_with_cross_language_transitions() -> None:
     assert nodes["unknownext"].external is True
 
     assert any(ref.target_normalized_name == "unknownext" for ref in result.undefined_references)
-    assert any(
-        inst.parent_normalized_name == "bridgevhdl"
-        and inst.mapped_target_normalized_name == "vhdlleaf"
-        and inst.mapped_via_view is True
-        for inst in result.instantiations_by_file[
-            str((TEST_DATA_ROOT / "sv_top_case" / "bridge_vhdl.vhd").resolve())
-        ]
-    )
     _assert_file_links_present(result)
 
 
@@ -100,14 +92,6 @@ def test_vhdl_top_case_with_dockerized_pyslang() -> None:
 
     assert "vhdltop2" in result.graph.roots
     assert len(result.undefined_references) == 0
-    assert any(
-        inst.parent_normalized_name == "vhdltop2"
-        and inst.mapped_target_normalized_name == "vhdlleaf2"
-        and inst.mapped_via_view is True
-        for inst in result.instantiations_by_file[
-            str((TEST_DATA_ROOT / "vhdl_top_case" / "top_vhdl.vhd").resolve())
-        ]
-    )
     _assert_file_links_present(result)
 
 

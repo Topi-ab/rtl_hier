@@ -10,7 +10,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from rtl_hier.parsers.text_extract import extract_sv_records
+from rtl_hier.parsers.sv_ast import extract_sv_records_from_tree
 
 
 def _resolve_syntax_tree_loader() -> Callable[[str], object]:
@@ -48,11 +48,11 @@ def main() -> int:
             temp_path.write_text(content, encoding="utf-8")
 
             try:
-                load_tree(str(temp_path))
+                tree = load_tree(str(temp_path))
             except Exception as exc:
                 raise RuntimeError(f"pyslang failed to parse '{original_path}': {exc}") from exc
 
-            definitions, instantiations = extract_sv_records(original_path, content)
+            definitions, instantiations = extract_sv_records_from_tree(original_path, tree)
             definitions_by_file[original_path] = definitions
             instantiations_by_file[original_path] = instantiations
 
