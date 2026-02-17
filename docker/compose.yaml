@@ -1,0 +1,18 @@
+services:
+  pyslang:
+    build:
+      context: ..
+      dockerfile: docker/pyslang/Dockerfile
+    working_dir: /workspace
+    volumes:
+      - ..:/workspace
+    command: ["python3", "/workspace/rtl_hier/container_scripts/pyslang_runner.py"]
+
+  pyghdl:
+    build:
+      context: ..
+      dockerfile: docker/pyghdl/Dockerfile
+    working_dir: /workspace
+    volumes:
+      - ..:/workspace
+    command: ["python3", "/workspace/rtl_hier/container_scripts/pyghdl_runner.py"]
