@@ -23,7 +23,9 @@ htmlcov/
 .ruff_cache/
 
 # Generated artifacts
-plots/
+plots/*
+!plots/sv_top_case.png
+!plots/vhdl_top_case.png
 
 # IDE / OS
 .idea/
